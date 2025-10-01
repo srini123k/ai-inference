@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ai-inference-sm
+  namespace: ai-test
+  labels:
+    release: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: ai-inference
+  endpoints:
+    - port: http
+      interval: 15s
+      path: /metrics
+      honorLabels: true
+  namespaceSelector:
+    matchNames:
+      - ai-test

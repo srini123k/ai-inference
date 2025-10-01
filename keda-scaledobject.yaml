@@ -1,0 +1,22 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: ai-inference-scaledobject
+  namespace: ai-test
+spec:
+  scaleTargetRef:
+    name: ai-inference
+  pollingInterval: 15
+  cooldownPeriod: 60
+  minReplicaCount: 1
+  maxReplicaCount: 8
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://monitoring-kube-prometheus-prometheus.ai-test.svc.cluster.local:9090
+        # Query: number of requests in last minute, normalized per second
+        # We use increase(http_requests_total[1m]) to get requests in a minute, then divide by 60 for rps.
+        query: |-
+          (increase(http_requests_total{endpoint="/predict"}[1m])) / 60
+        # scale when RPS > 5 per cluster (tune as needed)
+        threshold: "5"
